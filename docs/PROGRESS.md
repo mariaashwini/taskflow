@@ -8,8 +8,8 @@ _Last updated: 30 November 2026_
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
-- **Step:** 4 of 7, Backend: **complete** (all sub-steps verified). Next: step 5, Frontend.
-- **Sub-step:** test setup and health e2e test done (branch `m0-e2e`, to fast-forward into `m0-foundation`). Next: plan the first frontend batch (Vite template).
+- **Step:** 5 of 7, Frontend (step 4, Backend, complete).
+- **Sub-step:** Vite generator and cleanup done (branch `m0-frontend`, to fast-forward into `m0-foundation`). Next: Ant Design, Redux store with `baseApi`, router, `/api` proxy and the status page.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -120,6 +120,19 @@ _Last updated: 30 November 2026_
 - For a "database down" check: WampServer icon → **MariaDB → Service administration → Stop Service**, then **Start/Resume Service**. Only MariaDB; data is not affected.
 - `taskflow-backend/.env` exists (ignored by Git). `.env.test` exists too (ignored by Git): `NODE_ENV=test`, `DB_NAME=taskflow_test`, `LOG_LEVEL=warn`. Tests need WampServer running.
 
-## After step 4
+## Step 5 (Frontend): status
 
-Step 5, Frontend → step 6, CI → step 7, Review (pull request, then walk through every file).
+| Sub-step | Status |
+| --- | --- |
+| Vite generator (`create-vite` 9.4.0, `--template react-ts --eslint`) and cleanup | Done, verified |
+| Ant Design, Redux store with `baseApi`, router, `/api` proxy, status page | **Next** |
+| Test setup and one component test | To do |
+
+- The `--eslint` flag gives ESLint instead of Oxlint and TypeScript `~6.0.3` (decision A, TS ~6.0). Kept the generator's `@eslint/js`, `globals` and `@types/node` (approved 30 November 2026), added `eslint-config-prettier`.
+- Lint is type-aware like the backend (`recommendedTypeChecked` with `projectService`), plus the template's React-hooks and React-refresh rules. `strict: true` is written out in `tsconfig.app.json` and `tsconfig.node.json`.
+- No `src/vite-env.d.ts`: this template gets Vite's types from `"types": ["vite/client"]` in `tsconfig.app.json`.
+- Verified: root `lint`, `typecheck` and `build` pass for all projects; `npm run dev -w taskflow-frontend` serves the page (200, title `TaskFlow`).
+
+## After step 5
+
+Step 6, CI → step 7, Review (pull request, then walk through every file).
