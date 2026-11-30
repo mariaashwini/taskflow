@@ -3,13 +3,13 @@
 Where the work stands, for the next session. Update it at the end of each session or sub-step.
 Decisions live in `CLAUDE.md` ("Implementation decisions (M0)"). This file records status and next steps.
 
-_Last updated: 26 November 2026_
+_Last updated: 30 November 2026_
 
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
 - **Step:** 4 of 7, Backend.
-- **Sub-step:** Logging done and verified, **not committed yet**. Next: ESLint with the TypeORM import rule.
+- **Sub-step:** ESLint with the TypeORM import rule done and verified (branch `m0-eslint`, to merge into `m0-foundation`). Next: test setup and the health e2e test.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -24,9 +24,9 @@ _Last updated: 26 November 2026_
 | Health check `GET /api/health` | Done, verified |
 | Global exception filter | Done, verified |
 | Global validation pipe | Done, verified |
-| Logging: `redact()` and interceptor | Done, verified |
-| ESLint with the TypeORM import rule; `lint` and `typecheck` scripts | **Next** |
-| Test setup and health e2e test (`taskflow_test`, `.env.test`) | To do |
+| Logging: `redact()` and interceptor | Done, verified, committed (`0b46dbe`) |
+| ESLint with the TypeORM import rule; `lint` and `typecheck` scripts | Done, verified |
+| Test setup and health e2e test (`taskflow_test`, `.env.test`) | **Next** |
 
 ### What has been verified
 
@@ -58,6 +58,13 @@ _Last updated: 26 November 2026_
   - Unknown routes get no request line (the accepted limitation below).
   - `LOG_LEVEL=warn`: no request lines. `NODE_ENV=production`: one JSON object per line, the request fields as real JSON fields.
   - Invalid config (`LOG_LEVEL=bogus`) still fails at start-up and names the variable, without its value (`bufferLogs` hides nothing).
+
+- **ESLint:** `recommendedTypeChecked` (type-aware) plus `no-restricted-imports`; the existing code passes with no changes. Temporary files proved the rule: `typeorm`, `@nestjs/typeorm` and a `typeorm/…` subpath are rejected in a service; they are allowed in `src/database/`, `*.repository.ts`, `*.entity.ts` and `test/`. Root `lint` and `typecheck` pass.
+  - Type-aware linting cannot check text piped through `--stdin` for a file that does not exist ("not found by the project service"), so rule checks need real files.
+
+### Open issue: formatting
+
+- `npm run format:check` fails on 13 existing backend files and `CLAUDE.md`. The code was written with lines up to about 100 characters; Prettier's default is 80. Only whitespace and line breaks differ. Must be settled before CI (step 6): either run `npm run format` once, or set `printWidth` in `.prettierrc.json`.
 
 ### Not yet tested
 
