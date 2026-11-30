@@ -59,7 +59,12 @@ export class LoggingInterceptor implements NestInterceptor {
 /** Express sets req.route to the matched route; its `path` is the pattern, not the real URL. */
 function routePatternOf(req: Request): string {
   const route: unknown = req.route;
-  if (typeof route === 'object' && route !== null && 'path' in route && typeof route.path === 'string') {
+  if (
+    typeof route === 'object' &&
+    route !== null &&
+    'path' in route &&
+    typeof route.path === 'string'
+  ) {
     return route.path;
   }
   return 'unknown';

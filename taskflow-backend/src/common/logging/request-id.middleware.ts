@@ -20,7 +20,11 @@ declare global {
  * It always creates a fresh ID and never trusts one sent by the client, so
  * nobody can plant misleading IDs in our logs.
  */
-export function requestIdMiddleware(req: Request, _res: Response, next: NextFunction): void {
+export function requestIdMiddleware(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
   req.requestId = randomUUID();
   next();
 }

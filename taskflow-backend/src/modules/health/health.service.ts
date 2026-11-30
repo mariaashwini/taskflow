@@ -9,6 +9,8 @@ export class HealthService {
 
   async check(): Promise<HealthResponse> {
     const up = await this.database.isUp();
-    return up ? { status: 'ok', database: 'up' } : { status: 'error', database: 'down' };
+    return up
+      ? { status: 'ok', database: 'up' }
+      : { status: 'error', database: 'down' };
   }
 }

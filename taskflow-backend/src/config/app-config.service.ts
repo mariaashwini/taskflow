@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvironmentVariables, LogLevel, NodeEnv } from './env.validation.js';
+import type {
+  EnvironmentVariables,
+  LogLevel,
+  NodeEnv,
+} from './env.validation.js';
 
 /** Database settings, grouped so the database code receives one object. */
 export interface DbConfig {
@@ -19,7 +23,9 @@ export interface DbConfig {
 @Injectable()
 export class AppConfigService {
   // `true` tells ConfigService the values were validated, so `get` never returns undefined.
-  constructor(private readonly config: ConfigService<EnvironmentVariables, true>) {}
+  constructor(
+    private readonly config: ConfigService<EnvironmentVariables, true>,
+  ) {}
 
   get nodeEnv(): NodeEnv {
     return this.config.get('NODE_ENV', { infer: true });

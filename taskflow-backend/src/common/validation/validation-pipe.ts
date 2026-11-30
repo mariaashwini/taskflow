@@ -1,4 +1,8 @@
-import { BadRequestException, ValidationPipe, type ValidationError } from '@nestjs/common';
+import {
+  BadRequestException,
+  ValidationPipe,
+  type ValidationError,
+} from '@nestjs/common';
 import { ERROR_CODES, type ErrorResponse } from '@taskflow/shared';
 
 type FieldError = NonNullable<ErrorResponse['error']['fields']>[number];
@@ -41,11 +45,16 @@ export function createValidationPipe(): ValidationPipe {
  * One entry per invalid field, with one message each (what the frontend shows
  * under the input). Nested fields get a dotted path, e.g. `address.city`.
  */
-export function toFieldErrors(errors: ValidationError[], parentPath = ''): FieldError[] {
+export function toFieldErrors(
+  errors: ValidationError[],
+  parentPath = '',
+): FieldError[] {
   const result: FieldError[] = [];
 
   for (const error of errors) {
-    const field = parentPath ? `${parentPath}.${error.property}` : error.property;
+    const field = parentPath
+      ? `${parentPath}.${error.property}`
+      : error.property;
     const constraints = error.constraints ?? {};
 
     if (UNKNOWN_FIELD_CONSTRAINT in constraints) {

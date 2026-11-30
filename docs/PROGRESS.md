@@ -64,7 +64,8 @@ _Last updated: 30 November 2026_
 
 ### Open issue: formatting
 
-- `npm run format:check` fails on 13 existing backend files and `CLAUDE.md`. The code was written with lines up to about 100 characters; Prettier's default is 80. Only whitespace and line breaks differ. Must be settled before CI (step 6): either run `npm run format` once, or set `printWidth` in `.prettierrc.json`.
+- Backend fixed (30 November 2026): `prettier --write taskflow-backend/src` with the default 80-character width. Checked: only whitespace, line breaks, trailing commas and one type-member `;` changed.
+- **Still open:** `CLAUDE.md` fails `format:check`. Format it (`npx prettier --write CLAUDE.md`) once its uncommitted edits are committed; CI (step 6) needs `format:check` green.
 
 ### Not yet tested
 

@@ -22,7 +22,13 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
  * It reads the raw value from `obj`, because implicit conversion may already
  * have turned `value` into a boolean the wrong way.
  */
-function toBoolean({ obj, key }: { obj: Record<string, unknown>; key: string }): unknown {
+function toBoolean({
+  obj,
+  key,
+}: {
+  obj: Record<string, unknown>;
+  key: string;
+}): unknown {
   const raw = obj[key];
   if (raw === 'true' || raw === true) return true;
   if (raw === 'false' || raw === false) return false;
@@ -73,7 +79,9 @@ export class EnvironmentVariables {
  * Collects every problem and throws once, naming each variable.
  * The message never includes a variable's value, so a password can't leak.
  */
-export function validate(config: Record<string, unknown>): EnvironmentVariables {
+export function validate(
+  config: Record<string, unknown>,
+): EnvironmentVariables {
   const env = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: true,
   });
@@ -81,9 +89,12 @@ export function validate(config: Record<string, unknown>): EnvironmentVariables 
 
   if (errors.length > 0) {
     const problems = errors.map(
-      (error) => `  - ${error.property}: ${Object.values(error.constraints ?? {}).join('; ')}`,
+      (error) =>
+        `  - ${error.property}: ${Object.values(error.constraints ?? {}).join('; ')}`,
     );
-    throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
+    throw new Error(
+      `Invalid environment configuration:\n${problems.join('\n')}`,
+    );
   }
   return env;
 }

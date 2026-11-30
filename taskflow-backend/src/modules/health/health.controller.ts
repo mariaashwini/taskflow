@@ -15,7 +15,9 @@ export class HealthController {
    * `passthrough: true` lets NestJS still send the returned body.
    */
   @Get()
-  async get(@Res({ passthrough: true }) res: Response): Promise<HealthResponse> {
+  async get(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<HealthResponse> {
     const result = await this.health.check();
     if (result.status !== 'ok') {
       res.status(HttpStatus.SERVICE_UNAVAILABLE);

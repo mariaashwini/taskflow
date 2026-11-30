@@ -56,7 +56,9 @@ function copyRedacted(value: unknown, ancestors: WeakSet<object>): unknown {
   } else {
     const result: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value)) {
-      result[key] = SENSITIVE_KEYS.has(key.toLowerCase()) ? REDACTED : copyRedacted(item, ancestors);
+      result[key] = SENSITIVE_KEYS.has(key.toLowerCase())
+        ? REDACTED
+        : copyRedacted(item, ancestors);
     }
     copy = result;
   }

@@ -16,7 +16,8 @@ import { buildDataSourceOptions } from './data-source-options.js';
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [AppConfigService],
-      useFactory: (config: AppConfigService) => buildDataSourceOptions(config.db),
+      useFactory: (config: AppConfigService) =>
+        buildDataSourceOptions(config.db),
     }),
   ],
   providers: [DatabaseHealth],

@@ -8,7 +8,11 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ERROR_CODES, type ErrorCode, type ErrorResponse } from '@taskflow/shared';
+import {
+  ERROR_CODES,
+  type ErrorCode,
+  type ErrorResponse,
+} from '@taskflow/shared';
 import { redact } from '../logging/redact.js';
 
 /**
@@ -57,7 +61,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     const body: ErrorResponse = {
-      error: { code, message, ...(own?.fields ? { fields: own.fields } : {}), requestId },
+      error: {
+        code,
+        message,
+        ...(own?.fields ? { fields: own.fields } : {}),
+        requestId,
+      },
     };
     res.status(status).json(body);
   }
@@ -72,7 +81,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return;
     }
 
-    const message = exception instanceof Error ? exception.message : String(exception);
+    const message =
+      exception instanceof Error ? exception.message : String(exception);
     const stack = exception instanceof Error ? exception.stack : undefined;
     this.logger.error(redact({ requestId, type, message }), stack);
   }
@@ -103,14 +113,17 @@ function codeForStatus(status: number): ErrorCode {
 function ownPayloadOf(exception: unknown): OwnPayload | undefined {
   if (!(exception instanceof HttpException)) return undefined;
   const response = exception.getResponse();
-  if (!isObject(response) || typeof response['code'] !== 'string') return undefined;
+  if (!isObject(response) || typeof response['code'] !== 'string')
+    return undefined;
 
   const message = response['message'];
   const fields = response['fields'];
   return {
     code: response['code'],
     ...(typeof message === 'string' ? { message } : {}),
-    ...(Array.isArray(fields) ? { fields: fields as OwnPayload['fields'] } : {}),
+    ...(Array.isArray(fields)
+      ? { fields: fields as OwnPayload['fields'] }
+      : {}),
   };
 }
 
@@ -123,7 +136,10 @@ function databaseErrorCode(exception: unknown): string | undefined {
   if (!isObject(exception)) return undefined;
   const driverError = exception['driverError'];
   const source = isObject(driverError) ? driverError : exception;
-  const isDbError = 'driverError' in exception || 'sqlState' in source || 'sqlMessage' in source;
+  const isDbError =
+    'driverError' in exception ||
+    'sqlState' in source ||
+    'sqlMessage' in source;
   const code = source['code'];
   return isDbError && typeof code === 'string' ? code : undefined;
 }

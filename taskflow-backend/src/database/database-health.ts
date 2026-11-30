@@ -16,7 +16,10 @@ export class DatabaseHealth {
   async isUp(): Promise<boolean> {
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Database ping timed out')), PING_TIMEOUT_MS);
+      timer = setTimeout(
+        () => reject(new Error('Database ping timed out')),
+        PING_TIMEOUT_MS,
+      );
     });
 
     try {
