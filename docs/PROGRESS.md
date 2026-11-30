@@ -8,8 +8,8 @@ _Last updated: 30 November 2026_
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
-- **Step:** 4 of 7, Backend.
-- **Sub-step:** ESLint with the TypeORM import rule done and verified (branch `m0-eslint`, to merge into `m0-foundation`). Next: test setup and the health e2e test.
+- **Step:** 4 of 7, Backend: **complete** (all sub-steps verified). Next: step 5, Frontend.
+- **Sub-step:** test setup and health e2e test done (branch `m0-e2e`, to fast-forward into `m0-foundation`). Next: plan the first frontend batch (Vite template).
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -26,7 +26,7 @@ _Last updated: 30 November 2026_
 | Global validation pipe | Done, verified |
 | Logging: `redact()` and interceptor | Done, verified, committed (`0b46dbe`) |
 | ESLint with the TypeORM import rule; `lint` and `typecheck` scripts | Done, verified |
-| Test setup and health e2e test (`taskflow_test`, `.env.test`) | **Next** |
+| Test setup and health e2e test (`taskflow_test`, `.env.test`) | Done, verified |
 
 ### What has been verified
 
@@ -62,6 +62,11 @@ _Last updated: 30 November 2026_
 - **ESLint:** `recommendedTypeChecked` (type-aware) plus `no-restricted-imports`; the existing code passes with no changes. Temporary files proved the rule: `typeorm`, `@nestjs/typeorm` and a `typeorm/…` subpath are rejected in a service; they are allowed in `src/database/`, `*.repository.ts`, `*.entity.ts` and `test/`. Root `lint` and `typecheck` pass.
   - Type-aware linting cannot check text piped through `--stdin` for a file that does not exist ("not found by the project service"), so rule checks need real files.
 
+- **Tests:** `test/health.e2e-spec.ts`, 5 tests against `taskflow_test`: health 200 and body; security headers and no `X-Powered-By`; 404 inside and outside `/api`; 500 `INTERNAL_ERROR` via a controller defined only in the test (the error text reaches the server log, never the client). Root `npm test` and `test:e2e` pass.
+  - Decision B holds: dependency injection works under Vitest without SWC.
+  - `test/setup-env.ts` loads `.env.test` and stops every test unless `NODE_ENV=test` and `DB_NAME=taskflow_test` (verified: with no `.env.test`, nothing connects).
+  - Supertest's `App` type is imported as `supertest/types.js` (`nodenext` needs the extension).
+
 ### Open issue: formatting
 
 - Backend fixed (30 November 2026): `prettier --write taskflow-backend/src` with the default 80-character width. Checked: only whitespace, line breaks, trailing commas and one type-member `;` changed.
@@ -69,7 +74,7 @@ _Last updated: 30 November 2026_
 
 ### Not yet tested
 
-- The 500 `INTERNAL_ERROR` path and database-error logging. No route can cause them yet; they're planned for the e2e test step.
+- Database-error logging (a failing query). No route runs a query that can fail yet; first chance in M1.
 - Whether TypeORM's command-line program loads the ES-module `dist/database/data-source.js`. The first real test is in M1, because every migration command touches the database (even `migration:show` creates the `migrations` table).
 
 ## Logging sub-step: agreed design
@@ -113,7 +118,7 @@ _Last updated: 30 November 2026_
 
 - Before working: run `nvm use 26.13.1` (as Administrator) and confirm `node --version` prints v26.13.1. **WampServer must be running** for MariaDB on port 3307.
 - For a "database down" check: WampServer icon → **MariaDB → Service administration → Stop Service**, then **Start/Resume Service**. Only MariaDB; data is not affected.
-- `taskflow-backend/.env` exists (ignored by Git). `.env.test` doesn't exist yet; it's needed for the e2e test step.
+- `taskflow-backend/.env` exists (ignored by Git). `.env.test` exists too (ignored by Git): `NODE_ENV=test`, `DB_NAME=taskflow_test`, `LOG_LEVEL=warn`. Tests need WampServer running.
 
 ## After step 4
 

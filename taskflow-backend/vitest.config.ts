@@ -7,6 +7,9 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    // Unit tests next to the code, plus the e2e tests (decision F).
+    include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
+    // Loads .env.test and refuses any database but taskflow_test.
+    setupFiles: ['./test/setup-env.ts'],
   },
 });
