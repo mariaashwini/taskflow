@@ -9,7 +9,7 @@ _Last updated: 30 November 2026_
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
 - **Step:** 5 of 7, Frontend (step 4, Backend, complete).
-- **Sub-step:** Vite generator and cleanup done (branch `m0-frontend`, to fast-forward into `m0-foundation`). Next: Ant Design, Redux store with `baseApi`, router, `/api` proxy and the status page.
+- **Sub-step:** Ant Design, store, router, `/api` proxy and status page done (branch `m0-frontend-app`, to fast-forward into `m0-foundation`). Next: frontend test setup and one component test.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -125,13 +125,18 @@ _Last updated: 30 November 2026_
 | Sub-step | Status |
 | --- | --- |
 | Vite generator (`create-vite` 9.4.0, `--template react-ts --eslint`) and cleanup | Done, verified |
-| Ant Design, Redux store with `baseApi`, router, `/api` proxy, status page | **Next** |
-| Test setup and one component test | To do |
+| Ant Design, Redux store with `baseApi`, router, `/api` proxy, status page | Done, verified |
+| Test setup and one component test | **Next** |
 
 - The `--eslint` flag gives ESLint instead of Oxlint and TypeScript `~6.0.3` (decision A, TS ~6.0). Kept the generator's `@eslint/js`, `globals` and `@types/node` (approved 30 November 2026), added `eslint-config-prettier`.
 - Lint is type-aware like the backend (`recommendedTypeChecked` with `projectService`), plus the template's React-hooks and React-refresh rules. `strict: true` is written out in `tsconfig.app.json` and `tsconfig.node.json`.
 - No `src/vite-env.d.ts`: this template gets Vite's types from `"types": ["vite/client"]` in `tsconfig.app.json`.
 - Verified: root `lint`, `typecheck` and `build` pass for all projects; `npm run dev -w taskflow-frontend` serves the page (200, title `TaskFlow`).
+
+- **Part 2:** `antd` 6.7.2, `@reduxjs/toolkit` 2.16, `react-redux` 9.3, `react-router` 8.5 (`RouterProvider` from `react-router/dom`). Proxy target from `API_PROXY_TARGET` (`.env.example`, default `http://localhost:3000`); `makeStore()` for tests; routes written without JSX so `router.tsx` passes the React-refresh rule.
+  - Verified through `localhost:5173`: `/api/health` 200 `{"status":"ok","database":"up"}` with the security headers and no CORS headers; unknown `/api` route gives the JSON 404; page 200 with title `TaskFlow`. Built `dist/` contains neither `API_PROXY_TARGET` nor `localhost:3000`.
+  - Not yet seen: the rendered text "API reachable" (checked by the component test next, or in a browser).
+  - Vite warns the bundle is 760 kB (above its 500 kB hint), from Ant Design. Only a warning; code splitting is not M0 work.
 
 ## After step 5
 
