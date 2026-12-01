@@ -3,13 +3,13 @@
 Where the work stands, for the next session. Update it at the end of each session or sub-step.
 Decisions live in `CLAUDE.md` ("Implementation decisions (M0)"). This file records status and next steps.
 
-_Last updated: 30 November 2026_
+_Last updated: 1 December 2026_
 
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
-- **Step:** 5 of 7, Frontend (step 4, Backend, complete).
-- **Sub-step:** Ant Design, store, router, `/api` proxy and status page done (branch `m0-frontend-app`, to fast-forward into `m0-foundation`). Next: frontend test setup and one component test.
+- **Step:** 5 of 7, Frontend: **complete** (all sub-steps verified). Next: step 6, CI.
+- **Sub-step:** frontend test setup and status page test done (branch `m0-frontend-app`, to fast-forward into `m0-foundation`). Next: fast-forward `m0-foundation`, then plan the CI workflow.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -126,7 +126,7 @@ _Last updated: 30 November 2026_
 | --- | --- |
 | Vite generator (`create-vite` 9.4.0, `--template react-ts --eslint`) and cleanup | Done, verified |
 | Ant Design, Redux store with `baseApi`, router, `/api` proxy, status page | Done, verified |
-| Test setup and one component test | **Next** |
+| Test setup and one component test | Done, verified |
 
 - The `--eslint` flag gives ESLint instead of Oxlint and TypeScript `~6.0.3` (decision A, TS ~6.0). Kept the generator's `@eslint/js`, `globals` and `@types/node` (approved 30 November 2026), added `eslint-config-prettier`.
 - Lint is type-aware like the backend (`recommendedTypeChecked` with `projectService`), plus the template's React-hooks and React-refresh rules. `strict: true` is written out in `tsconfig.app.json` and `tsconfig.node.json`.
@@ -135,8 +135,13 @@ _Last updated: 30 November 2026_
 
 - **Part 2:** `antd` 6.7.2, `@reduxjs/toolkit` 2.16, `react-redux` 9.3, `react-router` 8.5 (`RouterProvider` from `react-router/dom`). Proxy target from `API_PROXY_TARGET` (`.env.example`, default `http://localhost:3000`); `makeStore()` for tests; routes written without JSX so `router.tsx` passes the React-refresh rule.
   - Verified through `localhost:5173`: `/api/health` 200 `{"status":"ok","database":"up"}` with the security headers and no CORS headers; unknown `/api` route gives the JSON 404; page 200 with title `TaskFlow`. Built `dist/` contains neither `API_PROXY_TARGET` nor `localhost:3000`.
-  - Not yet seen: the rendered text "API reachable" (checked by the component test next, or in a browser).
   - Vite warns the bundle is 760 kB (above its 500 kB hint), from Ant Design. Only a warning; code splitting is not M0 work.
+
+- **Part 3 (tests):** `vitest` 5.1.1 (exact, decision C), `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`; scripts `test`, `test:watch`. Test settings live in `vite.config.ts` (`defineConfig` from `vitest/config`). No `test:cov` in the frontend (the plan lists coverage only for the backend).
+  - `src/features/status/StatusPage.test.tsx`, 3 tests with `fetch` faked: 200 → "API reachable"; 503 → "API reachable, but the database is down"; network failure → "API not reachable". No backend needed.
+  - `src/test/setup.ts`: jest-dom matchers; `afterEach(cleanup)`, because Vitest globals are off.
+  - **Problem found (fix approved 1 December 2026):** RTK Query builds a `Request` from `/api/health`. Node's `Request` ignores jsdom's page address and throws "Failed to parse URL". `setup.ts` swaps in a test-only `Request` that completes relative URLs from `window.location`, as a browser does. App code is unchanged.
+  - Verified: a deliberately wrong expected text makes the test fail. Root `lint`, `typecheck`, `build`, `format:check` and `npm test` pass (backend 5, frontend 3).
 
 ## After step 5
 
