@@ -18,14 +18,21 @@ TaskFlow is a personal task manager: register and verify email, log in, create a
 
 ## How we work (important)
 
-- I am learning. **Work step by step and stop after each step** of the plan so I can review it. Explain the reasoning behind important technical decisions in plain, beginner-friendly language.
+- I am learning. **Work in batches.** Before each batch, list every file you'll create or
+  change and every command you'll run, one line each with the reason, plus the checks
+  you'll run at the end. Wait for my approval, then do the whole batch without stopping.
+- A batch is one sub-step of the plan or smaller. Explain important technical decisions in
+  plain, beginner-friendly language in the batch plan.
+- After each batch: summarize what changed, give the check results and git status, and
+  propose a commit message. Commit only after my OK, then propose the next batch.
+- **Always stop and ask, even mid-batch,** before: deleting files that existed before the
+  batch; changing the database (migrations, dropping tables, changing data); installing
+  packages not in the plan; touching anything outside the project folder; git push, reset
+  or branch changes; or if the plan doesn't work as written.
 - **Follow the approved documents.** Do not add features, packages, files or rules they don't call for. Do not change an approved business rule.
 - **If something in the plan doesn't work as written** (a tool behaves differently, a version conflicts), stop and explain the problem and options. Don't silently work around it.
 - Prefer the official generators (NestJS CLI, Vite template), then remove their sample code.
 - Never commit secrets or `.env` files. Never run destructive commands (deleting volumes, force-pushing, resetting Git history) without asking first.
-- Before every command or file change that needs my approval, explain it in 2–4 short,
-  plain-language lines: what it does, what it changes (files, database, network, or
-  nothing), whether it can be undone, and what result to expect.
 
 ## Approved stack
 
