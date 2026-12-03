@@ -8,8 +8,8 @@ _Last updated: 1 December 2026_
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
-- **Step:** 5 of 7, Frontend: **complete** (all sub-steps verified). Next: step 6, CI.
-- **Sub-step:** frontend test setup and status page test done (branch `m0-frontend-app`, to fast-forward into `m0-foundation`). Next: fast-forward `m0-foundation`, then plan the CI workflow.
+- **Step:** 6 of 7, CI (step 5, Frontend, complete; `m0-foundation` fast-forwarded to it).
+- **Sub-step:** `.github/workflows/ci.yml` written, not yet run. Next: push `m0-foundation` (with OK) and check the run in GitHub's Actions tab.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
   No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
 
@@ -67,10 +67,11 @@ _Last updated: 1 December 2026_
   - `test/setup-env.ts` loads `.env.test` and stops every test unless `NODE_ENV=test` and `DB_NAME=taskflow_test` (verified: with no `.env.test`, nothing connects).
   - Supertest's `App` type is imported as `supertest/types.js` (`nodenext` needs the extension).
 
-### Open issue: formatting
+### Formatting (resolved)
 
 - Backend fixed (30 November 2026): `prettier --write taskflow-backend/src` with the default 80-character width. Checked: only whitespace, line breaks, trailing commas and one type-member `;` changed.
-- **Still open:** `CLAUDE.md` fails `format:check`. Format it (`npx prettier --write CLAUDE.md`) once its uncommitted edits are committed; CI (step 6) needs `format:check` green.
+- `CLAUDE.md` formatted (`b703c9d`, 3 December 2026); root `format:check` passes.
+- Three backend JSON files once failed `format:check` only because their copies on disk had CRLF line endings. Git stores them with LF (`.gitattributes`), so commits and CI were never affected; Prettier rewrote the disk copies.
 
 ### Not yet tested
 
@@ -143,6 +144,19 @@ _Last updated: 1 December 2026_
   - **Problem found (fix approved 1 December 2026):** RTK Query builds a `Request` from `/api/health`. Node's `Request` ignores jsdom's page address and throws "Failed to parse URL". `setup.ts` swaps in a test-only `Request` that completes relative URLs from `window.location`, as a browser does. App code is unchanged.
   - Verified: a deliberately wrong expected text makes the test fail. Root `lint`, `typecheck`, `build`, `format:check` and `npm test` pass (backend 5, frontend 3).
 
-## After step 5
+## Step 6 (CI): status
 
-Step 6, CI → step 7, Review (pull request, then walk through every file).
+| Sub-step | Status |
+| --- | --- |
+| Clean-up: `CLAUDE.md` committed and formatted, `.claude/worktrees/` ignored | Done, verified |
+| `.github/workflows/ci.yml` | Written; **not yet run on GitHub** |
+| Push and a green run | **Next** |
+
+- Runs on every push and every pull request (push too, so CI is green before the pull request in step 7). Read-only permissions; `TZ=UTC`.
+- MariaDB 11.4 as a service container with a throwaway database user; a step sets time zone `+00:00` and `utf8mb4` / `utf8mb4_uca1400_ai_ci` and prints them, because service containers can't take server start-up options.
+- Order: `npm ci`, build `taskflow-shared` (both apps import its `dist/`), `format:check`, `lint`, `typecheck`, `test`, `build`. The test step sets the nine backend variables (`DB_PORT=3306` inside CI).
+- Not in M0: schema drift check and the three-time-zone date tests (M1).
+
+## After step 6
+
+Step 7, Review (pull request, then walk through every file).
