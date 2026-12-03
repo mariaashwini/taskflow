@@ -8,10 +8,11 @@ _Last updated: 1 December 2026_
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
-- **Step:** 6 of 7, CI (step 5, Frontend, complete; `m0-foundation` fast-forwarded to it).
-- **Sub-step:** `.github/workflows/ci.yml` written, not yet run. Next: push `m0-foundation` (with OK) and check the run in GitHub's Actions tab.
-- **Git:** `m0-foundation` pushed to GitHub (`origin`) up to `6a08d1f` on 26 November 2026, tracking `origin/m0-foundation`.
-  No pull request and no CI workflow yet; the pull request is opened in step 7 (Review), once CI exists and is green.
+- **Step:** 7 of 7, Review (step 6, CI, complete: first run green).
+- **Sub-step:** Next: open the pull request `m0-foundation` → `main` on GitHub (Maria opens it; no `gh` tool here), then walk through every file and the plan's "Done when" checklist.
+- **Git:** `m0-foundation` pushed to GitHub (`origin`) on 3 December 2026, tracking `origin/m0-foundation`. CI runs on every push.
+  No pull request yet; it is opened in step 7 (Review).
+  The sub-branches `m0-e2e`, `m0-eslint`, `m0-format`, `m0-frontend`, `m0-frontend-app` and the worktree `.claude/worktrees/m0-eslint` are fully contained in `m0-foundation`; deleting them is pending Maria's OK.
 
 ## Step 4 (Backend): status
 
@@ -149,8 +150,8 @@ _Last updated: 1 December 2026_
 | Sub-step | Status |
 | --- | --- |
 | Clean-up: `CLAUDE.md` committed and formatted, `.claude/worktrees/` ignored | Done, verified |
-| `.github/workflows/ci.yml` | Written; **not yet run on GitHub** |
-| Push and a green run | **Next** |
+| `.github/workflows/ci.yml` | Done, verified |
+| Push and a green run | Done: run 47054103949 on `f12745c` (3 December 2026), all steps passed |
 
 - Runs on every push and every pull request (push too, so CI is green before the pull request in step 7). Read-only permissions; `TZ=UTC`.
 - MariaDB 11.4 as a service container with a throwaway database user; a step sets time zone `+00:00` and `utf8mb4` / `utf8mb4_uca1400_ai_ci` and prints them, because service containers can't take server start-up options.
