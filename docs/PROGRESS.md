@@ -9,7 +9,7 @@ _Last updated: 7 December 2026_
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
 - **Step:** 7 of 7, Review (step 6, CI, complete: first run green).
-- **Sub-step:** pull request #1 open; "Done when" checklist passed (7 December 2026). Next: part 2, walk through the files together, one area at a time.
+- **Sub-step:** pull request #1 open; "Done when" checklist passed (7 December 2026). Part 2 (file walk-through): 2a–2d reviewed. Next: 2e, the CI workflow.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`), tracking `origin/m0-foundation`. CI runs on every push.
   Pull request **#1** `m0-foundation` → `main`, opened 7 December 2026; CI green. Not merged: merge only after the review.
   The sub-branches `m0-e2e`, `m0-eslint`, `m0-format`, `m0-frontend`, `m0-frontend-app` and the worktree `.claude/worktrees/m0-eslint` are fully contained in `m0-foundation`; deleting them is pending Maria's OK.
@@ -164,7 +164,7 @@ _Last updated: 7 December 2026_
 | --- | --- |
 | Pull request #1 opened, CI green | Done |
 | Part 1: the plan's "Done when" checklist | Done, all items pass (7 December 2026) |
-| Part 2: walk through the files (root, shared, backend, frontend, CI) | **Next** |
+| Part 2: walk through the files (root, shared, backend, frontend, CI) | 2a–2d done; **next: 2e (CI)** |
 
 **"Done when" results (7 December 2026):**
 
@@ -182,6 +182,18 @@ _Last updated: 7 December 2026_
 - `npm audit`: 2 **low** findings, the same advisory in `minimatch` 11.0.6–11.0.9 (GHSA-3924-r96c-gp9w) through `@nestjs/cli` (a development tool, not in the running app). **Decision (7 December 2026): leave it, check again in M1.** `minimatch` 11.0.10 fixes it, but `@nestjs/cli` 12.0.15 (the newest) pins exactly 11.0.9, so `npm audit fix` downgraded `@nestjs/cli` to 12.0.13 with an older `minimatch` (3 **high** findings); that was undone. Forcing 11.0.10 with npm `overrides` was declined (a rule the plan doesn't have).
 - Start-up configuration errors print through NestJS's default logger: local time and a stack trace in the server console (they happen before our UTC logger is set up). Nothing reaches a client.
 - 2a (root files) reviewed. `README.md` updated: no "later step" markers; build `taskflow-shared` after `npm install`; configuration (`.env`, `.env.test`, optional frontend `.env`); running with three terminals; CI. The public GitHub repository is intended (Maria, 7 December 2026); no secrets are committed, and no `.env` is in the history.
+- 2b (shared) reviewed, no changes. Typing `ErrorResponse.code` as `ErrorCode` was tried and undone: the backend filter's own payload type uses `string`, so the build failed. **Decision (7 December 2026): keep `string` for now** (see "For later").
+- 2c (backend) reviewed, no changes: everything matches the plan and the M0 decisions.
+- 2d (frontend) reviewed. One fix: `eslint-config-prettier` was imported by the frontend's `eslint.config.mjs` but declared only in the backend's `package.json`; it worked only because workspaces share one `node_modules`. Now declared in the frontend too (`^10.1.9`, same as the backend; nothing new downloaded).
+
+**For later** (found in the review; none blocks M0):
+
+- **M2:** type `ErrorResponse.code` as `ErrorCode`, together with the filter's `OwnPayload` type and its check of codes coming from our own exceptions.
+- **M2:** `redact()` matches its ten key names exactly; `dbPassword` or `accessToken` would not be hidden. Keep this in mind when new log fields arrive.
+- **M1/M2:** unit tests for `redact()` and `toFieldErrors()` (today checked only with throwaway scripts), and an automated test for the 503 health response.
+- **Any time (small):** the request log line is written on the response's `finish` event, so a request the browser cancels gets no line; `close` would cover both.
+- **Any time (small):** the backend turns on Vitest globals (`globals: true`, `vitest/globals` in `tsconfig.json`, which also applies to the build), while its tests import `describe`/`it` explicitly; the frontend has globals off.
+- **Cosmetic:** start-up configuration errors use NestJS's default logger (local time, stack trace in the server console), because `@nestjs/config` checks the variables while `app.module` loads, before `main.ts` runs.
 
 ## After step 7
 
