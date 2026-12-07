@@ -2,7 +2,7 @@
 
 A personal task manager: register and verify your email, log in, create and organise tasks, recover deleted tasks from a Trash for 30 days, and see a dashboard.
 
-The project is being built milestone by milestone. **Current milestone: M0, Project Initialization.** Sections marked _(added in a later step)_ describe parts that don't exist yet.
+The project is being built milestone by milestone. **Current milestone: M0, Project Initialization:** the foundation (tooling, a health check, a placeholder status page, tests and CI), with no features yet.
 
 ## Repository layout
 
@@ -10,11 +10,11 @@ One Git repository with three projects, linked by [npm workspaces](https://docs.
 
 ```text
 taskflow/
-├── taskflow-backend/     NestJS API                        (added in a later step)
-├── taskflow-frontend/    React app                         (added in a later step)
-├── taskflow-shared/      TypeScript shared by both apps    (added in a later step)
-├── docs/                 requirements, architecture and plans
-└── .github/workflows/    CI                                (added in a later step)
+├── taskflow-backend/     NestJS API (port 3000, routes under /api)
+├── taskflow-frontend/    React app (Vite dev server, port 5173)
+├── taskflow-shared/      TypeScript shared by both apps (@taskflow/shared)
+├── docs/                 requirements, architecture, plans and progress
+└── .github/workflows/    CI
 ```
 
 ## Prerequisites
@@ -64,11 +64,44 @@ Any recent version.
 git clone <repository-url> taskflow
 cd taskflow
 npm install
+npm run build -w taskflow-shared
 ```
 
 `npm install` at the root installs all three projects at once and records exact versions in the single `package-lock.json`.
 
-Copying the `.env.example` files and starting the apps is _(added in a later step)_.
+Both apps import `@taskflow/shared` from its compiled `dist/` folder, so build it once after installing. Until then, `lint`, `typecheck`, `test` and the dev servers fail because `@taskflow/shared` can't be found.
+
+## Configuration
+
+`.env` files hold local settings and are never committed; each project has a committed `.env.example` to copy.
+
+**Backend (required):** copy `taskflow-backend/.env.example` to `taskflow-backend/.env` and set `DB_PASSWORD`. The backend checks every variable at start-up and refuses to start, naming the variable, if one is missing or invalid.
+
+**Backend tests (required for `npm test`):** create `taskflow-backend/.env.test` with:
+
+```dotenv
+NODE_ENV=test
+DB_NAME=taskflow_test
+LOG_LEVEL=warn
+```
+
+The other variables come from `.env`. Tests refuse to run unless `NODE_ENV=test` and `DB_NAME=taskflow_test`, so they can never touch the development database.
+
+**Frontend (optional):** the dev server forwards `/api` to `http://localhost:3000`. To use another address, copy `taskflow-frontend/.env.example` to `.env` and change `API_PROXY_TARGET`. The frontend has no secrets: only `VITE_` variables would reach the browser, and there are none.
+
+## Running
+
+Make sure MariaDB is running (WampServer), then use three terminals from the repository root:
+
+```powershell
+npm run dev -w taskflow-shared            # 1: recompiles the shared code on save
+npm run start:dev -w taskflow-backend     # 2: the API on http://localhost:3000
+npm run dev -w taskflow-frontend          # 3: the web app
+```
+
+Open <http://localhost:5173>. The status page shows "API reachable" when the frontend, the `/api` proxy, the backend and the database are connected. The browser only talks to the Vite dev server, which forwards `/api` requests to the backend, so there is one origin and no CORS.
+
+`GET /api/health` answers `200 {"status":"ok","database":"up"}`, or `503` with `"database":"down"` when MariaDB is unreachable.
 
 ## Root scripts
 
@@ -79,11 +112,13 @@ Run from the repository root:
 | `npm run build`        | Builds `taskflow-shared` first, then the backend and frontend   |
 | `npm run lint`         | Runs ESLint in every project that has it                        |
 | `npm run typecheck`    | Runs the TypeScript check in every project that has it          |
-| `npm test`             | Runs the tests in every project that has them                   |
+| `npm test`             | Runs the tests in every project (backend tests need MariaDB)    |
 | `npm run format`       | Formats every file with Prettier                                |
 | `npm run format:check` | Reports formatting problems without changing files (used by CI) |
 
-`build`, `lint`, `typecheck` and `test` do something only once the projects exist.
+Each project also has its own scripts (`npm run <script> -w <project>`), for example `test:watch`, and in the backend `test:e2e` and `test:cov`.
+
+CI (GitHub Actions) runs `format:check`, `lint`, `typecheck`, `test` and `build` on every push and pull request, with its own temporary MariaDB 11.4.
 
 ## Documentation
 
@@ -91,3 +126,4 @@ Run from the repository root:
 - `docs/technical-architecture.md`: approved architecture and milestones M0 to M8
 - `docs/sign-off.md`: sign-off report and decisions P1 to P4
 - `docs/project-initialization-plan.md`: the plan for M0
+- `docs/PROGRESS.md`: where the work stands and what has been verified

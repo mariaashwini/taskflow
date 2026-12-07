@@ -179,9 +179,9 @@ _Last updated: 7 December 2026_
 
 **For part 2:**
 
-- `npm audit` in the fresh clone: 2 **low** findings, the same advisory in `minimatch` 11.0.6–11.0.9 (GHSA-3924-r96c-gp9w) through `@nestjs/cli` (a development tool, not in the running app). Probably published after 3 December. `npm audit fix` would change `package-lock.json`: needs Maria's OK.
+- `npm audit`: 2 **low** findings, the same advisory in `minimatch` 11.0.6–11.0.9 (GHSA-3924-r96c-gp9w) through `@nestjs/cli` (a development tool, not in the running app). **Decision (7 December 2026): leave it, check again in M1.** `minimatch` 11.0.10 fixes it, but `@nestjs/cli` 12.0.15 (the newest) pins exactly 11.0.9, so `npm audit fix` downgraded `@nestjs/cli` to 12.0.13 with an older `minimatch` (3 **high** findings); that was undone. Forcing 11.0.10 with npm `overrides` was declined (a rule the plan doesn't have).
 - Start-up configuration errors print through NestJS's default logger: local time and a stack trace in the server console (they happen before our UTC logger is set up). Nothing reaches a client.
-- `README.md` still marks the three projects and CI as "added in a later step".
+- 2a (root files) reviewed. `README.md` updated: no "later step" markers; build `taskflow-shared` after `npm install`; configuration (`.env`, `.env.test`, optional frontend `.env`); running with three terminals; CI. The public GitHub repository is intended (Maria, 7 December 2026); no secrets are committed, and no `.env` is in the history.
 
 ## After step 7
 
