@@ -9,7 +9,7 @@ _Last updated: 7 December 2026_
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
 - **Step:** 7 of 7, Review (step 6, CI, complete: first run green).
-- **Sub-step:** pull request #1 open; "Done when" checklist passed (7 December 2026). Part 2 (file walk-through): 2a–2d reviewed. Next: 2e, the CI workflow.
+- **Sub-step:** pull request #1 open; "Done when" checklist passed (7 December 2026). Part 2 (file walk-through) done: 2a–2e reviewed. Next: Maria merges #1 on GitHub.
 - **Git:** `m0-foundation` pushed to GitHub (`origin`), tracking `origin/m0-foundation`. CI runs on every push.
   Pull request **#1** `m0-foundation` → `main`, opened 7 December 2026; CI green. Not merged: merge only after the review.
   The sub-branches `m0-e2e`, `m0-eslint`, `m0-format`, `m0-frontend`, `m0-frontend-app` and the worktree `.claude/worktrees/m0-eslint` are fully contained in `m0-foundation`; deleting them is pending Maria's OK.
@@ -164,7 +164,9 @@ _Last updated: 7 December 2026_
 | --- | --- |
 | Pull request #1 opened, CI green | Done |
 | Part 1: the plan's "Done when" checklist | Done, all items pass (7 December 2026) |
-| Part 2: walk through the files (root, shared, backend, frontend, CI) | 2a–2d done; **next: 2e (CI)** |
+| Part 2: walk through the files (root, shared, backend, frontend, CI) | Done (7 December 2026) |
+| `main` protected on GitHub (plan: pull requests only, CI passing) | Done (7 December 2026) |
+| Merge #1 | **Next** (Maria, on GitHub) |
 
 **"Done when" results (7 December 2026):**
 
@@ -185,6 +187,8 @@ _Last updated: 7 December 2026_
 - 2b (shared) reviewed, no changes. Typing `ErrorResponse.code` as `ErrorCode` was tried and undone: the backend filter's own payload type uses `string`, so the build failed. **Decision (7 December 2026): keep `string` for now** (see "For later").
 - 2c (backend) reviewed, no changes: everything matches the plan and the M0 decisions.
 - 2d (frontend) reviewed. One fix: `eslint-config-prettier` was imported by the frontend's `eslint.config.mjs` but declared only in the backend's `package.json`; it worked only because workspaces share one `node_modules`. Now declared in the frontend too (`^10.1.9`, same as the backend; nothing new downloaded).
+- 2e (CI) reviewed, no changes: matches the plan. Notes: each push to a pull request's branch runs CI twice (push and pull request triggers, deliberate); no `timeout-minutes` (GitHub's 6-hour limit applies); actions pinned by major version.
+- **`main` protected (7 December 2026):** a repository ruleset set by Maria in GitHub's settings. Changes only through pull requests (0 approvals, as Maria is the only developer); required status check `check` (the CI job); force pushes and deletion blocked. Confirmed through GitHub's public API (`"protected": true`).
 
 **For later** (found in the review; none blocks M0):
 
