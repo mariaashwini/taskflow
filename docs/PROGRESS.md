@@ -3,15 +3,15 @@
 Where the work stands, for the next session. Update it at the end of each session or sub-step.
 Decisions live in `CLAUDE.md` ("Implementation decisions (M0)"). This file records status and next steps.
 
-_Last updated: 1 December 2026_
+_Last updated: 7 December 2026_
 
 ## Current position
 
 - **Milestone:** M0, Project Initialization. Branch `m0-foundation`.
 - **Step:** 7 of 7, Review (step 6, CI, complete: first run green).
-- **Sub-step:** Next: open the pull request `m0-foundation` → `main` on GitHub (Maria opens it; no `gh` tool here), then walk through every file and the plan's "Done when" checklist.
-- **Git:** `m0-foundation` pushed to GitHub (`origin`) on 3 December 2026, tracking `origin/m0-foundation`. CI runs on every push.
-  No pull request yet; it is opened in step 7 (Review).
+- **Sub-step:** pull request #1 open; "Done when" checklist passed (7 December 2026). Next: part 2, walk through the files together, one area at a time.
+- **Git:** `m0-foundation` pushed to GitHub (`origin`), tracking `origin/m0-foundation`. CI runs on every push.
+  Pull request **#1** `m0-foundation` → `main`, opened 7 December 2026; CI green. Not merged: merge only after the review.
   The sub-branches `m0-e2e`, `m0-eslint`, `m0-format`, `m0-frontend`, `m0-frontend-app` and the worktree `.claude/worktrees/m0-eslint` are fully contained in `m0-foundation`; deleting them is pending Maria's OK.
 
 ## Step 4 (Backend): status
@@ -158,6 +158,31 @@ _Last updated: 1 December 2026_
 - Order: `npm ci`, build `taskflow-shared` (both apps import its `dist/`), `format:check`, `lint`, `typecheck`, `test`, `build`. The test step sets the nine backend variables (`DB_PORT=3306` inside CI).
 - Not in M0: schema drift check and the three-time-zone date tests (M1).
 
-## After step 6
+## Step 7 (Review): status
 
-Step 7, Review (pull request, then walk through every file).
+| Sub-step | Status |
+| --- | --- |
+| Pull request #1 opened, CI green | Done |
+| Part 1: the plan's "Done when" checklist | Done, all items pass (7 December 2026) |
+| Part 2: walk through the files (root, shared, backend, frontend, CI) | **Next** |
+
+**"Done when" results (7 December 2026):**
+
+- Fresh clone (from GitHub, in a scratchpad folder) installs with one `npm install`; `package-lock.json` unchanged.
+- Instead of `db:up`: the backend connects to the local MariaDB 11.4.9 (port 3307); `/api/health` 200 `ok` / `up`.
+- MariaDB stopped: 503 `{"status":"error","database":"down"}` in 0.03 s, directly and through the Vite proxy; the page showed "API reachable, but the database is down" (seen by Maria). After the restart: `up` again with no backend restart.
+- Without `DB_NAME` (run from an empty folder, so no `.env`): exit code 1, the message names `DB_NAME`; the (dummy) password is not printed.
+- `/api/nope?token=…` and `/nope`: 404 `{"error":{"code":"NOT_FOUND",…,"requestId"}}`, no stack trace.
+- `localhost:5173` shows "API reachable" (seen by Maria).
+- Root `format:check`, `lint`, `typecheck`, `build`, `test` (backend 5, frontend 3) pass; CI green on #1.
+- No entities, repositories, migrations or auth packages; `taskflow` and `taskflow_test` have 0 tables.
+
+**For part 2:**
+
+- `npm audit` in the fresh clone: 2 **low** findings, the same advisory in `minimatch` 11.0.6–11.0.9 (GHSA-3924-r96c-gp9w) through `@nestjs/cli` (a development tool, not in the running app). Probably published after 3 December. `npm audit fix` would change `package-lock.json`: needs Maria's OK.
+- Start-up configuration errors print through NestJS's default logger: local time and a stack trace in the server console (they happen before our UTC logger is set up). Nothing reaches a client.
+- `README.md` still marks the three projects and CI as "added in a later step".
+
+## After step 7
+
+M0 is complete when #1 is reviewed and merged. Then M1, Database foundation, on a new branch.
