@@ -12,12 +12,23 @@ TaskFlow is a personal task manager: register and verify email, log in, create a
 | `docs/sign-off.md`                    | Sign-off report and decisions P1 to P4                                                                                                              |
 | `docs/project-initialization-plan.md` | **The plan for M0**: structure, dependencies, scripts, env, Git, database, done criteria                                                            |
 | `docs/PROJECT_DEVELOPMENT_GUIDE.md`   | My reusable handbook for building any project with Claude. Not TaskFlow-specific; not a source of TaskFlow requirements                             |
+| `docs/PROGRESS.md`                    | **Where the work stands:** current step, what's verified, the next action. Read it at the start of each session; update it at the end               |
 
 **Precedence:** v2 overrides v1 where they differ. The architecture's lead paragraph lists how P1 to P4 adjust it (folder names, Node 26, ES modules, Vitest instead of Jest).
 
 ## How we work (important)
 
-- I am learning. **Work step by step and stop after each step** of the plan so I can review it. Explain the reasoning behind important technical decisions in plain, beginner-friendly language.
+- I am learning. **Work in batches.** Before each batch, list every file you'll create or
+  change and every command you'll run, one line each with the reason, plus the checks
+  you'll run at the end. Wait for my approval, then do the whole batch without stopping.
+- A batch is one sub-step of the plan or smaller. Explain important technical decisions in
+  plain, beginner-friendly language in the batch plan.
+- After each batch: summarize what changed, give the check results and git status, and
+  propose a commit message. Commit only after my OK, then propose the next batch.
+- **Always stop and ask, even mid-batch,** before: deleting files that existed before the
+  batch; changing the database (migrations, dropping tables, changing data); installing
+  packages not in the plan; touching anything outside the project folder; git push, reset
+  or branch changes; or if the plan doesn't work as written.
 - **Follow the approved documents.** Do not add features, packages, files or rules they don't call for. Do not change an approved business rule.
 - **If something in the plan doesn't work as written** (a tool behaves differently, a version conflicts), stop and explain the problem and options. Don't silently work around it.
 - Prefer the official generators (NestJS CLI, Vite template), then remove their sample code.
@@ -28,7 +39,7 @@ TaskFlow is a personal task manager: register and verify email, log in, create a
 - **Node.js 26 LTS** (pinned in `.nvmrc` and `engines`), TypeScript strict mode everywhere, **ES modules** in all three projects.
 - **Backend:** NestJS 12 (modular), TypeORM 1.x with `mysql2`, MariaDB **11.4 LTS**, class-validator, helmet.
 - **Frontend:** React 19, Vite, Ant Design 6, Redux Toolkit with RTK Query, React Router, React Hook Form (from M2).
-- **Tests:** **Vitest** (backend uses `unplugin-swc` for decorator metadata), React Testing Library, Supertest.
+- **Tests:** **Vitest** 5 (no SWC plugin needed; see decision B below), React Testing Library, Supertest.
 - **Tools:** MariaDB installed directly on my computer (no Docker), Mailpit from M2, Postman, Git and GitHub, GitHub Actions.
 
 ## Local database (overrides the plan's Docker setup)
@@ -86,6 +97,34 @@ taskflow/                 one Git repository, npm workspaces
 **Done-when adjustment:** instead of "`npm run db:up` starts MariaDB", check that the backend connects to my local MariaDB; for the "database down" check, stop the MariaDB service briefly.
 
 **Done when** every item in the plan's "Done when" checklist passes.
+
+## Implementation decisions (M0)
+
+Approved 24 November 2026; where they differ from the plan, they win.
+
+- **TypeScript `~6.0`** in all three projects (typescript-eslint 8 supports TypeScript below 6.1).
+- **A. Linting:** ESLint with `typescript-eslint` and `eslint-config-prettier`, not the generator's Oxlint.
+- **B. No SWC:** Vitest keeps decorator metadata without `unplugin-swc`/`@swc/core`. If a test shows dependency injection failing for lack of it, stop and propose adding SWC back.
+- **C. Vitest 5.1.1** in both apps; `@vitest/coverage-v8` always on exactly the same version as Vitest.
+- **D. Fully strict TypeScript:** `strictPropertyInitialization` stays on; class-validator classes mark properties with `!`.
+- **E. Shared response types:** `ErrorResponse`, `HealthResponse` and the codes `VALIDATION_FAILED`, `NOT_FOUND`, `INTERNAL_ERROR` live in `@taskflow/shared`.
+- **F. Backend `test` runs unit and e2e tests** (needs WampServer running and `.env.test`); `test:e2e` runs only e2e.
+- **G. Generator packages removed:** `@nestjs/mau` and its `deploy` script, `oxlint`, `oxlint-tsgolint`, `@nestjs/schematics`, `source-map-support`, and the backend's own `prettier` and `vite`. `@vitest/coverage-v8` is kept for `test:cov`.
+- **H. Generated files removed:** `AGENTS.md`, `README.md`, `.gitattributes`, `.prettierrc`, `.oxlintrc.json`, and the sample controller, service and tests.
+- **`src/app.setup.ts`** applies helmet and the `/api` prefix, for both `main.ts` and the e2e test.
+- **Request IDs** come from `src/common/logging/request-id.middleware.ts`, so unknown routes get one too.
+- **`data-source.ts`** loads `.env` with Node's built-in `process.loadEnvFile()` and checks it with the app's `validate` function.
+- **Migrations:** `npm run migration:generate -- src/database/migrations/<Name>`; no migration command runs against `taskflow` in M0.
+- **`LOG_LEVEL`** accepts `error`, `warn`, `info`, `debug`; `info` maps to NestJS's `log`.
+- **`src/config/app-config.module.ts`** is a global module that provides and exports `AppConfigService`.
+- **`src/database/data-source-options.ts`** holds the side-effect-free `buildDataSourceOptions()`; `data-source.ts` reads `.env` when loaded, so it is for migration commands only and never imported by the app.
+- **Health** returns its own `HealthResponse` (status 503 when the database is down) instead of throwing; it uses the plan's `{ status, database }` shape.
+- **Helmet** also sets `frameguard: { action: 'deny' }`; `Cache-Control: no-store` comes from a small middleware in `app.setup.ts` (helmet has no such option).
+- **Error status → code:** 404 `NOT_FOUND`, 5xx `INTERNAL_ERROR`, any other 4xx `VALIDATION_FAILED`; only messages our own code wrote reach the client.
+- **Shared types:** `HealthResponse` and `ErrorResponse` in `taskflow-shared/src/api-types.ts`; `ERROR_CODES` and `ErrorCode` in `error-codes.ts`.
+- **Paths outside `/api`** get the standard JSON 404 from a catch-all in `app.setup.ts`, not Express's HTML page.
+- **Validation errors:** one `fields` entry per field; unknown fields get the fixed message "This field is not allowed."
+- **Manual checks** use `curl.exe` (not `Invoke-WebRequest`, which loses error bodies) and wait up to 60–90 s for start-up.
 
 ## Keeping the handbook current
 

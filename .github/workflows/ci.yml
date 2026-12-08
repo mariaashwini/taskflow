@@ -1,0 +1,96 @@
+# TaskFlow CI: format, lint, type check, test and build on every push and
+# every pull request. Any failing step fails the run and blocks the merge.
+name: CI
+
+on:
+  # Pushes too, so a milestone branch is checked before its pull request exists.
+  push:
+  pull_request:
+
+# The job only reads the code; it can't change the repository.
+permissions:
+  contents: read
+
+env:
+  # UTC everywhere, as on the server and in production.
+  TZ: UTC
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    services:
+      # A throwaway MariaDB 11.4 that exists only while this job runs.
+      # The passwords below protect nothing real, so they are not secrets.
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root-ci-only
+          MARIADB_DATABASE: taskflow_test
+          MARIADB_USER: taskflow
+          MARIADB_PASSWORD: taskflow-ci-only
+        ports:
+          - 3306:3306
+        # The job waits until the server accepts connections.
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js (version from .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Service containers can't take server start-up options, so the server
+      # settings from the README are applied here instead.
+      - name: Configure MariaDB like the local server
+        run: |
+          docker exec ${{ job.services.mariadb.id }} mariadb -uroot -proot-ci-only -e "
+            SET GLOBAL time_zone = '+00:00';
+            SET GLOBAL character_set_server = 'utf8mb4';
+            SET GLOBAL collation_server = 'utf8mb4_uca1400_ai_ci';
+            ALTER DATABASE taskflow_test CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
+            SELECT @@version, @@global.time_zone, @@global.collation_server;
+            SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = 'taskflow_test';"
+
+      - name: Install packages exactly as in package-lock.json
+        run: npm ci
+
+      # Both apps import @taskflow/shared from its compiled dist/ folder,
+      # which doesn't exist on a fresh machine, so it is built first.
+      - name: Build taskflow-shared
+        run: npm run build -w taskflow-shared
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      # The same values as taskflow-backend/.env.test locally. Port 3306 is
+      # this service container's; on the development machine it's 3307.
+      - name: Test
+        run: npm test
+        env:
+          NODE_ENV: test
+          PORT: 3000
+          LOG_LEVEL: warn
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: taskflow_test
+          DB_USER: taskflow
+          DB_PASSWORD: taskflow-ci-only
+          DB_SSL: false
+
+      - name: Build
+        run: npm run build

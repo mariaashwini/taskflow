@@ -26,6 +26,8 @@ Thumbs.db
 
 # Claude Code personal settings (shared settings.json is committed)
 .claude/settings.local.json
+# Temporary copies of the repository that Claude Code creates
+.claude/worktrees/
 
 # Vite
 *.local
